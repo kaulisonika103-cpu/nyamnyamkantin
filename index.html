@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NyamNyam Kantin – Prototype IMK</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F0FF;--card:#fff;--ink:#3B2A4D;--soft:#7A6A8C;--pink:#FF8FB1;--mint:#7FD8BE;--sun:#FFD966;--line:#E8DDF7;--btn:#E8527F}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#241A33;--card:#33264A;--ink:#F6EEFF;--soft:#BBA9D3;--line:#4A3A66;--btn:#FF8FB1}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Fredoka,"Trebuchet MS",sans-serif;background:var(--bg);color:var(--ink);display:flex;justify-content:center;align-items:center;font-size:16px}
+#phone{width:100%;max-width:400px;height:100%;max-height:820px;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);border:3px solid var(--line);border-radius:28px}
+@media (max-width:430px){#phone{border:0;border-radius:0;max-height:none}}
+#screen{flex:1;overflow-y:auto;padding:18px 18px 12px}
+h1{font-size:26px;font-weight:700}h2{font-size:20px;font-weight:600;margin:16px 0 8px}
+p,.sm{color:var(--soft);font-size:14px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn{width:100%;min-height:50px;background:var(--btn);color:#fff;font-weight:600;font-size:17px;border-radius:25px;box-shadow:0 4px 0 #b83a60;margin-top:14px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b83a60}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.card{background:var(--card);border-radius:22px;padding:14px;border:2px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px}.sp{justify-content:space-between}
+input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-radius:16px;padding:10px 14px;font:inherit;background:var(--card);color:var(--ink);margin-top:6px}
+label{font-weight:500;font-size:15px;display:block;margin-top:12px}
+.mascot{font-size:84px;text-align:center;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.mascot{animation:none}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.chip{white-space:nowrap;min-height:40px;padding:0 16px;border-radius:20px;background:var(--card);border:2px solid var(--line);font-weight:500}
+.chip.on{background:var(--sun);color:#3B2A4D;border-color:#e5b92f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cat{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:44px;border-radius:24px;font-weight:600;font-size:16px;gap:4px;color:#3B2A4D}
+.cat span{font-size:44px}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-bottom:10px;color:var(--ink)}
+.em{font-size:42px;width:64px;height:64px;border-radius:20px;display:grid;place-items:center;flex:none}
+.price{font-weight:700;color:var(--btn)}
+nav{display:flex;background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;min-height:58px;background:none;font-size:12px;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center}
+nav button b{font-size:22px;font-weight:400}nav button.on{color:var(--btn);font-weight:700}
+.back{background:var(--card);border:2px solid var(--line);width:44px;height:44px;border-radius:50%;font-size:20px}
+.qty{display:flex;align-items:center;gap:14px;justify-content:center;margin:12px 0}
+.qty button{width:48px;height:48px;border-radius:50%;background:var(--mint);font-size:24px;font-weight:700;color:#3B2A4D}
+.qty span{font-size:26px;font-weight:700;min-width:30px;text-align:center}
+.toast{position:absolute;left:18px;right:18px;bottom:76px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:18px;font-weight:500;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.err{color:#d33a5f;font-size:13px;min-height:18px;margin-top:4px}
+.dot{background:var(--pink);color:#fff;border-radius:10px;font-size:11px;padding:0 6px;margin-left:4px}
+</style></head><body>
+<div id="phone"><div id="screen" aria-live="polite"></div><div id="nav"></div><div class="toast" id="toast" role="status"></div></div>
+<script>
+const MENU=[
+{id:1,n:'Nasi Goreng Kucing',e:'🍳',p:15000,c:'Makanan',col:'#FFE3A3',d:'Nasi goreng telur mata sapi berbentuk wajah kucing. Porsi pas untuk kuliah pagi.'},
+{id:2,n:'Mie Ayam Pita Pink',e:'🍜',p:13000,c:'Makanan',col:'#FFD0DE',d:'Mie ayam dengan bakso mungil dan pita dari irisan wortel.'},
+{id:3,n:'Roti Bakar Beruang',e:'🍞',p:10000,c:'Camilan',col:'#E3D4FF',d:'Roti bakar cokelat keju dengan telinga beruang dari selai.'},
+{id:4,n:'Boba Awan Taro',e:'🧋',p:12000,c:'Minuman',col:'#CDEFE5',d:'Boba taro lembut dengan topping krim awan.'},
+{id:5,n:'Es Jeruk Matahari',e:'🍊',p:6000,c:'Minuman',col:'#FFE3A3',d:'Jeruk peras segar tanpa pemanis tambahan.'},
+{id:6,n:'Kue Pancong Mini',e:'🧁',p:8000,c:'Camilan',col:'#FFD0DE',d:'Pancong hangat isi cokelat, 5 buah per porsi.'}];
+const CATS=[['Makanan','🍚','#FFD0DE'],['Minuman','🧋','#CDEFE5'],['Camilan','🍪','#FFE3A3'],['Semua','🌈','#E3D4FF']];
+const S={scr:'login',cart:{},cur:null,cat:'Semua',user:'Mimi',order:false};
+const $=s=>document.querySelector(s),rp=n=>'Rp'+n.toLocaleString('id-ID');
+const cnt=()=>Object.values(S.cart).reduce((a,b)=>a+b,0),tot=()=>Object.entries(S.cart).reduce((a,[i,q])=>a+MENU.find(m=>m.id==i).p*q,0);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1800)}
+function go(s,x){S.scr=s;if(x!==undefined)S.cur=x;render();$('#screen').scrollTop=0}
+function item(m){return `<button class="item card" onclick="go('detail',${m.id})" aria-label="Lihat ${m.n}"><div class="em" style="background:${m.col}">${m.e}</div><div><b>${m.n}</b><div class="sm">${m.c}</div><div class="price">${rp(m.p)}</div></div></button>`}
+const V={
+login:()=>`<div class="mascot" aria-hidden="true">🐱</div><h1 style="text-align:center">NyamNyam Kantin</h1><p style="text-align:center">Pesan makan dari kelas, ambil tanpa antre.</p>
+<label for="nim">NIM</label><input id="nim" inputmode="numeric" placeholder="Contoh: 2401001">
+<label for="pw">Kata sandi</label><input id="pw" type="password" placeholder="Masukkan kata sandi"><div class="err" id="err"></div>
+<button class="btn" onclick="login()">Masuk</button><button class="btn alt" onclick="S.user='Tamu';go('home')">Masuk sebagai tamu</button>`,
+home:()=>`<div class="row sp"><div><p>Halo, ${S.user}! 👋</p><h1>Mau makan apa?</h1></div><button class="back" onclick="go('notif')" aria-label="Notifikasi">🔔<span class="dot">2</span></button></div>
+<div class="card" style="background:var(--sun);color:#3B2A4D;border-color:#e5b92f;margin-top:14px"><b>Diskon 20% hari ini!</b><div>Boba Awan Taro sampai jam 14.00 🎉</div></div>
+<h2>Favorit kampus</h2>${MENU.slice(0,3).map(item).join('')}<button class="btn alt" onclick="go('menu')">Lihat semua kategori</button>`,
+menu:()=>`<h1>Pilih kategori</h1><p>Ketuk salah satu untuk melihat menu.</p><div class="grid" style="margin-top:14px">${CATS.map(c=>`<button class="cat" style="background:${c[2]}" onclick="S.cat='${c[0]}';go('list')"><span>${c[1]}</span>${c[0]}</button>`).join('')}</div>`,
+list:()=>`<div class="row"><button class="back" onclick="go('menu')" aria-label="Kembali">←</button><h1>${S.cat}</h1></div>
+<div class="chips" role="tablist">${CATS.map(c=>`<button class="chip ${S.cat==c[0]?'on':''}" onclick="S.cat='${c[0]}';render()">${c[0]}</button>`).join('')}</div>
+<div style="margin-top:10px">${MENU.filter(m=>S.cat=='Semua'||m.c==S.cat).map(item).join('')}</div>`,
+detail:()=>{const m=MENU.find(x=>x.id==S.cur),q=S.cart[m.id]||0;return `<button class="back" onclick="go('list')" aria-label="Kembali">←</button>
+<div class="card" style="background:${m.col};text-align:center;margin-top:12px"><div style="font-size:110px">${m.e}</div></div>
+<div class="row sp"><h1>${m.n}</h1><span class="price" style="font-size:20px">${rp(m.p)}</span></div><p style="margin-top:6px">${m.d}</p>
+<div class="qty"><button onclick="chg(${m.id},-1)" aria-label="Kurangi">−</button><span>${q}</span><button onclick="chg(${m.id},1)" aria-label="Tambah">+</button></div>
+<button class="btn" onclick="${q?`go('cart')`:`chg(${m.id},1)`}">${q?'Lihat keranjang':'Tambah ke keranjang'}</button>`},
+cart:()=>{const ids=Object.keys(S.cart).filter(i=>S.cart[i]>0);return `<h1>Keranjang 🛒</h1>`+(ids.length?`${ids.map(i=>{const m=MENU.find(x=>x.id==i);return `<div class="card row sp" style="margin-top:10px"><div class="row"><span style="font-size:32px">${m.e}</span><div><b>${m.n}</b><div class="price">${rp(m.p)}</div></div></div><div class="row"><button class="back" onclick="chg(${i},-1)" aria-label="Kurangi">−</button><b>${S.cart[i]}</b><button class="back" onclick="chg(${i},1)" aria-label="Tambah">+</button></div></div>`}).join('')}
+<h2>Data pengambilan</h2><label for="nm">Nama pemesan</label><input id="nm" value="${S.user}"><label for="jam">Jam ambil</label><input id="jam" type="time" value="12:30"><label for="cat">Catatan</label><textarea id="cat" placeholder="Misal: tanpa pedas"></textarea>
+<div class="row sp" style="margin-top:14px"><b>Total</b><b class="price" style="font-size:22px">${rp(tot())}</b></div><button class="btn" onclick="order()">Pesan sekarang</button>`:`<div class="mascot" aria-hidden="true">😿</div><p style="text-align:center">Keranjangmu masih kosong. Yuk pilih menu dulu!</p><button class="btn" onclick="go('menu')">Pilih menu</button>`)},
+done:()=>`<div class="mascot" aria-hidden="true">🎉</div><h1 style="text-align:center">Pesanan berhasil!</h1><p style="text-align:center">Dapur sedang menyiapkan pesananmu.</p>
+<div class="card" style="margin-top:16px"><div class="row sp"><span>Nomor antrean</span><b style="font-size:28px" class="price">A-07</b></div><div class="row sp"><span>Estimasi siap</span><b>12 menit</b></div><div class="row sp"><span>Total bayar</span><b>${rp(S.last||0)}</b></div></div>
+<button class="btn" onclick="go('home')">Kembali ke beranda</button><button class="btn alt" onclick="go('notif')">Lihat notifikasi</button>`,
+notif:()=>`<h1>Notifikasi 🔔</h1>${[['✅','Pesanan A-07 diterima','Baru saja'],['🎁','Diskon Boba Awan Taro 20%','1 jam lalu'],['🐱','Selamat datang di NyamNyam!','Kemarin']].map(n=>`<div class="card row" style="margin-top:10px"><span style="font-size:30px">${n[0]}</span><div><b>${n[1]}</b><div class="sm">${n[2]}</div></div></div>`).join('')}`,
+profile:()=>`<div class="mascot" aria-hidden="true">😸</div><h1 style="text-align:center">${S.user}</h1><p style="text-align:center">Mahasiswa Sistem Informasi · Semester 3</p>
+<div class="card" style="margin-top:14px"><div class="row sp"><span>🍽️ Menu favorit</span><b>Boba Awan Taro</b></div></div>
+<div class="card" style="margin-top:10px"><div class="row sp"><span>🌙 Mode gelap</span><button class="chip on" onclick="theme()">Ganti</button></div></div>
+<div class="card" style="margin-top:10px"><div class="row sp"><span>🔔 Pengingat pesanan</span><button class="chip on" onclick="toast('Pengaturan tersimpan ✔')">Aktif</button></div></div>
+<button class="btn alt" onclick="S.cart={};go('login')">Keluar</button>`};
+function render(){$('#screen').innerHTML=V[S.scr]();const tabs=[['home','🏠','Beranda'],['menu','🍽️','Menu'],['cart','🛒','Keranjang'],['profile','😺','Profil']];
+const on=s=>({list:'menu',detail:'menu',done:'home',notif:'home'}[s]||s);
+$('#nav').innerHTML=S.scr=='login'?'':`<nav aria-label="Navigasi utama">${tabs.map(t=>`<button class="${on(S.scr)==t[0]?'on':''}" onclick="go('${t[0]}')" ${on(S.scr)==t[0]?'aria-current="page"':''}><b>${t[1]}</b>${t[2]}${t[0]=='cart'&&cnt()?`<span class="dot" style="position:absolute;margin-top:-26px;margin-left:24px">${cnt()}</span>`:''}</button>`).join('')}</nav>`}
+function login(){const n=$('#nim').value.trim(),p=$('#pw').value;if(!n||!p){$('#err').textContent='Isi NIM dan kata sandi dulu ya.';return}S.user='Mimi';toast('Selamat datang, Mimi! 🐱');go('home')}
+function chg(i,d){S.cart[i]=Math.max(0,(S.cart[i]||0)+d);if(d>0)toast('Ditambahkan ke keranjang 🛒');render()}
+function order(){if(!$('#nm').value.trim()){toast('Nama pemesan wajib diisi');return}S.last=tot();S.cart={};go('done')}
+function theme(){const r=document.documentElement,d=getComputedStyle(r).getPropertyValue('--bg').trim()=='#241A33';r.dataset.theme=d?'light':'dark';if(!d){r.style.cssText='--bg:#241A33;--card:#33264A;--ink:#F6EEFF;--soft:#BBA9D3;--line:#4A3A66;--btn:#FF8FB1'}else r.style.cssText=''}
+render();
+</script></body></html>
